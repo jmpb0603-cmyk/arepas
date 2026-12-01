@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arepa: disco dorado con marcas de plancha -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFF3D6"
+        android:pathData="M54,30a24,24 0 1,0 0.01,0z" />
+    <path android:fillColor="#E8B04A"
+        android:pathData="M54,34a20,20 0 1,0 0.01,0z" />
+    <path android:fillColor="#B9772A"
+        android:pathData="M42,46h24v3h-24z M40,53h28v3h-28z M42,60h24v3h-24z" />
+</vector>
