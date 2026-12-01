@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pedido de Arepas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fff8f0;
+      color: #333;
+      max-width: 480px;
+      margin: 0 auto;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #ff6b35;
+      color: white;
+      padding: 16px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      background: #ffe0c0;
+      border-bottom: 1px solid #ffcc99;
+      position: sticky;
+      top: 52px;
+      z-index: 9;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px 4px;
+      border: none;
+      background: transparent;
+      color: #c94b1f;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .tab.active {
+      background: white;
+      color: #ff6b35;
+      border-bottom: 3px solid #ff6b35;
+      font-weight: bold;
+    }
+
+    /* CONTENT */
+    main {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .tab-content { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 16px; }
+    .tab-content.active { display: flex; flex-direction: column; }
+
+    /* Pedido tab: forma fija, lista scrollable */
+    #tab-pedido { padding: 0; overflow: hidden; }
+    .pedido-fixed { padding: 16px 16px 0; flex-shrink: 0; }
+    .pedido-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: bold;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    .field-label:first-child { margin-top: 0; }
+
+    /* INPUTS */
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      border: 1.5px solid #ffcc99;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 16px;
+      background: #fff8f0;
+      color: #333;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: #ff6b35; }
+    input[type="number"] {
+      text-align: center;
+      font-weight: bold;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* QUANTITY ROW */
+    .qty-row { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      background: #ffe0c0;
+      border: none;
+      border-radius: 8px;
+      font-size: 22px;
+      color: #ff6b35;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      background: #ff6b35;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .btn-danger {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      line-height: 1;
+    }
+    .btn-pago {
+      min-height: 44px;
+      padding: 8px 14px;
+      background: #ff6b35;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-reset {
+      background: none;
+      border: 1px solid #ffcc99;
+      color: #c94b1f;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 13px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    /* PEDIDO LIST */
+    .persona-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #fff0e0;
+    }
+    .persona-row:last-child { border-bottom: none; }
+    .persona-nombre { font-size: 15px; color: #333; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .persona-arepas { font-size: 14px; color: #ff6b35; font-weight: bold; margin: 0 10px; }
+
+    /* RESUMEN */
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .stat-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-number { font-size: 48px; font-weight: bold; color: #ff6b35; line-height: 1.1; }
+    .stat-money { font-size: 36px; font-weight: bold; color: #333; }
+    .stat-sub { font-size: 12px; color: #aaa; margin-top: 4px; }
+    .stats-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .stat-small {
+      flex: 1;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .stat-small.green { background: #e8f5e9; }
+    .stat-small.red   { background: #ffebee; }
+    .stat-small .stat-label { display: block; margin-bottom: 4px; }
+    .stat-small .amount { font-size: 20px; font-weight: bold; }
+    .stat-small.green .amount { color: #388e3c; }
+    .stat-small.red   .amount { color: #e53935; }
+
+    /* COBROS */
+    .cobro-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #fff0e0;
+      gap: 8px;
+    }
+    .cobro-row:last-child { border-bottom: none; }
+    .cobro-info { flex: 1; }
+    .cobro-info .nombre { font-size: 15px; font-weight: bold; color: #333; }
+    .cobro-info .detalle { font-size: 12px; color: #888; }
+    .cobro-info.pagado .nombre { text-decoration: line-through; color: #aaa; }
+    .cobro-info.pagado .detalle { color: #ccc; }
+    .pagado-badge { font-size: 20px; color: #43a047; flex-shrink: 0; }
+
+    /* MISC */
+    .empty-state { text-align: center; color: #bbb; font-size: 14px; padding: 20px 0; }
+
+    footer {
+      padding: 16px;
+      text-align: center;
+      border-top: 1px solid #ffe0c0;
+      margin-top: auto;
+    }
+
+    /* PRECIO */
+    .precio-card input[type="number"] {
+      text-align: left;
+      font-size: 20px;
+      color: #ff6b35;
+    }
+
+    /* HISTORIAL — pedidos activos */
+    .historial-activo { border-left: 3px solid #ff6b35; padding-left: 8px; margin-left: -2px; }
+    .historial-activo.historial-current { border-left-color: #43a047; }
+    .historial-badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 10px;
+      font-weight: bold;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-current { background: #e8f5e9; color: #2e7d32; }
+    .badge-abrir   { background: #e3f2fd; color: #1565c0; }
+
+    /* HISTORIAL — pedidos finalizados */
+    .historial-entry {
+      border-bottom: 1px solid #fff0e0;
+    }
+    .historial-entry:last-child { border-bottom: none; }
+    .historial-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      cursor: pointer;
+      gap: 8px;
+    }
+    .historial-fecha { font-size: 13px; font-weight: bold; color: #333; }
+    .historial-resumen { font-size: 12px; color: #888; margin-top: 2px; }
+    .historial-chevron {
+      font-size: 11px;
+      color: #bbb;
+      flex-shrink: 0;
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+    .historial-entry.expanded .historial-chevron { transform: rotate(180deg); }
+    .historial-detail { display: none; padding-bottom: 10px; }
+    .historial-entry.expanded .historial-detail { display: block; }
+    .historial-precio-usado {
+      font-size: 11px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .historial-persona {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px solid #fff8f0;
+      color: #555;
+    }
+    .historial-persona:last-of-type { border-bottom: none; }
+    .historial-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 8px 0 0;
+      margin-top: 6px;
+      border-top: 1px solid #ffcc99;
+      color: #ff6b35;
+    }
+
+    /* ENTREGA */
+    .cobro-btns { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .btn-entrega {
+      min-height: 44px;
+      padding: 8px 12px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1.5px solid #81c784;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .entregado-linea { font-size: 12px; color: #2e7d32; margin-top: 2px; cursor: pointer; }
+    .cobro-info.pagado .entregado-linea { color: #2e7d32; }
+    .historial-entregado { display: block; font-size: 11px; color: #2e7d32; margin-top: 2px; }
+    .btn-entregado {
+      width: 100%;
+      min-height: 48px;
+      background: #43a047;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .entrega-ok { font-size: 15px; font-weight: bold; color: #2e7d32; }
+    .entrega-fecha { font-size: 13px; color: #555; margin-top: 4px; }
+    .btn-link {
+      background: none;
+      border: none;
+      color: #c94b1f;
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 8px;
+      padding: 6px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>🫓 Pedido de Arepas</header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" aria-selected="true"  data-tab="pedido"    onclick="showTab('pedido')">Pedido</button>
+    <button class="tab"        role="tab" aria-selected="false" data-tab="resumen"   onclick="showTab('resumen')">Resumen</button>
+    <button class="tab"        role="tab" aria-selected="false" data-tab="cobros"    onclick="showTab('cobros')">Cobros</button>
+    <button class="tab"        role="tab" aria-selected="false" data-tab="historial" onclick="showTab('historial')">Historial</button>
+  </nav>
+
+  <main>
+
+    <!-- PESTAÑA PEDIDO -->
+    <section id="tab-pedido" class="tab-content active">
+      <div class="pedido-fixed" id="sin-pedido" style="display:none">
+        <div class="card" style="text-align:center">
+          <div class="entrega-ok" style="color:#555">No hay un pedido abierto</div>
+          <div class="entrega-fecha" style="margin-bottom:4px">El último pedido se finalizó. Puedes verlo en Historial.</div>
+          <button class="btn-primary" onclick="resetPedido()">➕ Crear nuevo pedido</button>
+        </div>
+      </div>
+      <div class="pedido-fixed" id="pedido-form">
+        <div class="card precio-card">
+          <div class="field-label">Precio por arepa</div>
+          <input type="number" id="precio-input" value="2000" min="1"
+                 inputmode="numeric" oninput="setPrecio(this.value)" onblur="validatePrecio()">
+        </div>
+
+        <div class="card">
+          <div class="field-label">Nombre</div>
+          <input type="text" id="nombre-input" placeholder="Nombre de la persona"
+                 autocomplete="off" autocorrect="off" spellcheck="false"
+                 onkeydown="if(event.key==='Enter') addPersona()">
+
+          <div class="field-label">Cantidad de arepas</div>
+          <div class="qty-row">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <input type="number" id="qty-input" value="1" min="1"
+                   inputmode="numeric" onblur="validateQty()">
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+
+          <button class="btn-primary" onclick="addPersona()">Agregar al pedido</button>
+        </div>
+      </div>
+
+      <div class="pedido-scroll" id="pedido-lista">
+        <div class="card">
+          <div class="section-title">Personas en el pedido</div>
+          <div id="lista-pedido"><p class="empty-state">Aún no hay personas</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA RESUMEN -->
+    <section id="tab-resumen" class="tab-content">
+      <div class="stat-card">
+        <div class="stat-label">Total arepas a pedir</div>
+        <div class="stat-number" id="resumen-total-arepas">0</div>
+        <div class="stat-sub">arepas</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Dinero total necesario</div>
+        <div class="stat-money" id="resumen-total-dinero">$0</div>
+        <div class="stat-sub" id="resumen-sub">0 × $5.000</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-small green">
+          <span class="stat-label">Recibido</span>
+          <div class="amount" id="resumen-recibido">$0</div>
+        </div>
+        <div class="stat-small red">
+          <span class="stat-label">Pendiente</span>
+          <div class="amount" id="resumen-pendiente">$0</div>
+        </div>
+      </div>
+
+      <div class="stat-card" style="padding:14px">
+        <span class="stat-label">📦 Entregados</span>
+        <div class="amount" id="resumen-entregados" style="font-size:20px;font-weight:bold;color:#2e7d32;margin-top:4px">0 / 0</div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA COBROS -->
+    <section id="tab-cobros" class="tab-content">
+      <div class="card">
+        <div class="section-title" style="color:#e53935">Deben pagar</div>
+        <div id="cobros-deben"><p class="empty-state">Nadie debe nada aún</p></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="color:#43a047">Ya pagaron</div>
+        <div id="cobros-pagaron"><p class="empty-state">Nadie ha pagado aún</p></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA HISTORIAL -->
+    <section id="tab-historial" class="tab-content">
+      <div class="card">
+        <div class="section-title">Pedidos guardados</div>
+        <div id="lista-historial"><p class="empty-state">No hay pedidos guardados aún</p></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <button class="btn-reset" onclick="resetPedido()">🗑 Nuevo pedido</button>
+  </footer>
+
+  <script>
+    const HISTORIAL_KEY     = 'arepas_historial';
+    const PEDIDO_ACTUAL_KEY = 'arepas_pedido_actual';
+
+    // ── Estado ──────────────────────────────────────────────────────────────
+    let historial      = [];
+    let pedidoActualId = null;
+    let state          = null; // referencia al pedido activo dentro de historial
+
+    // ── Persistencia ────────────────────────────────────────────────────────
+    function saveHistorial() {
+      localStorage.setItem(HISTORIAL_KEY, JSON.stringify(historial));
+    }
+
+    function savePedidoActualId() {
+      if (pedidoActualId) localStorage.setItem(PEDIDO_ACTUAL_KEY, pedidoActualId);
+      else localStorage.removeItem(PEDIDO_ACTUAL_KEY);
+    }
+
+    function saveState() { saveHistorial(); }
+
+    function loadAll() {
+      // 1. Cargar historial
+      try {
+        const h = localStorage.getItem(HISTORIAL_KEY);
+        if (h) historial = JSON.parse(h);
+        historial.forEach((p, i) => {
+          if (!p.estado) {
+            p.estado = 'finalizado';
+            p.personas.forEach((persona, j) => {
+              if (!persona.id) persona.id = (Date.now() + i * 100 + j).toString();
+              if (typeof persona.pagado === 'undefined') persona.pagado = true;
+            });
+          }
+          if (!p.personas) p.personas = [];
+          // Migración: entrega por pedido (versión anterior) → entrega por persona
+          if (p.entregado) {
+            p.personas.forEach(persona => { if (!persona.entregado) persona.entregado = p.entregado; });
+            delete p.entregado;
+          }
+        });
+      } catch (e) { historial = []; }
+
+      // 2. Migración desde arepas_pedido v2
+      try {
+        const oldRaw = localStorage.getItem('arepas_pedido');
+        if (oldRaw) {
+          const old = JSON.parse(oldRaw);
+          if (old) {
+            const newId = Date.now().toString();
+            historial.unshift({
+              id:       newId,
+              fecha:    new Date().toISOString(),
+              estado:   'activo',
+              precio:   (old.precio >= 1) ? old.precio : 2000,
+              personas: (old.personas || []).map((p, j) => ({
+                id:     p.id || (Date.now() + j + 1).toString(),
+                nombre: p.nombre,
+                arepas: p.arepas,
+                pagado: !!p.pagado
+              }))
+            });
+            pedidoActualId = newId;
+            saveHistorial();
+            savePedidoActualId();
+          }
+          localStorage.removeItem('arepas_pedido');
+        }
+      } catch (e) {}
+
+      // 3. Recuperar ID del pedido actual
+      if (!pedidoActualId) {
+        pedidoActualId = localStorage.getItem(PEDIDO_ACTUAL_KEY) || null;
+      }
+
+      // 4. Apuntar state al pedido activo correcto
+      const current = historial.find(p => p.id === pedidoActualId && p.estado === 'activo');
+      if (current) {
+        state = current;
+      } else {
+        const anyActivo = historial.find(p => p.estado === 'activo');
+        if (anyActivo) {
+          pedidoActualId = anyActivo.id;
+          state = anyActivo;
+          savePedidoActualId();
+        } else if (historial.length === 0) {
+          // Primera vez que se abre la app: crear el primer pedido
+          createNewPedido();
+          return;
+        } else {
+          // No hay pedido abierto: esperar a que el usuario cree uno
+          pedidoActualId = null;
+          state = null;
+          savePedidoActualId();
+          return;
+        }
+      }
+      syncPrecioInput();
+    }
+
+    function syncPrecioInput() {
+      const input = document.getElementById('precio-input');
+      if (input && state) input.value = state.precio;
+    }
+
+    function createNewPedido() {
+      const id    = Date.now().toString();
+      const order = {
+        id,
+        fecha:    new Date().toISOString(),
+        estado:   'activo',
+        precio:   state ? state.precio : (historial[0] && historial[0].precio) || 2000,
+        personas: []
+      };
+      historial.unshift(order);
+      pedidoActualId = id;
+      state = order;
+      saveHistorial();
+      savePedidoActualId();
+    }
+
+    function openPedido(id) {
+      const order = historial.find(p => p.id === id && p.estado === 'activo');
+      if (!order) return;
+      pedidoActualId = id;
+      state = order;
+      savePedidoActualId();
+      syncPrecioInput();
+      render();
+      showTab('pedido');
+    }
+
+    // ── Utilidades ──────────────────────────────────────────────────────────
+    function fmt(n) { return '$' + n.toLocaleString('es-CO'); }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ── Pestañas ────────────────────────────────────────────────────────────
+    function showTab(name) {
+      const tabContent = document.getElementById('tab-' + name);
+      const activeTab  = document.querySelector(`.tab[data-tab="${name}"]`);
+      if (!tabContent || !activeTab) return;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(el => {
+        el.classList.remove('active');
+        el.setAttribute('aria-selected', 'false');
+      });
+      tabContent.classList.add('active');
+      activeTab.classList.add('active');
+      activeTab.setAttribute('aria-selected', 'true');
+    }
+
+    // ── Precio ──────────────────────────────────────────────────────────────
+    function setPrecio(val) {
+      const n = parseInt(val);
+      if (state && !isNaN(n) && n >= 1) {
+        state.precio = n;
+        saveState();
+        render();
+      }
+    }
+
+    function validatePrecio() {
+      const input = document.getElementById('precio-input');
+      const val   = parseInt(input.value);
+      if ((isNaN(val) || val < 1) && state) input.value = state.precio;
+    }
+
+    // ── Cantidad ────────────────────────────────────────────────────────────
+    function changeQty(delta) {
+      const input = document.getElementById('qty-input');
+      input.value = Math.max(1, (parseInt(input.value) || 1) + delta);
+    }
+
+    function validateQty() {
+      const input = document.getElementById('qty-input');
+      if (isNaN(parseInt(input.value)) || parseInt(input.value) < 1) input.value = 1;
+    }
+
+    // ── CRUD personas ────────────────────────────────────────────────────────
+    function addPersona() {
+      const nombreInput = document.getElementById('nombre-input');
+      const qtyInput    = document.getElementById('qty-input');
+      if (!state) return;
+      const nombre = nombreInput.value.trim();
+      const arepas = parseInt(qtyInput.value) || 0;
+
+      if (!nombre) {
+        nombreInput.style.borderColor = '#e53935';
+        nombreInput.focus();
+        setTimeout(() => { nombreInput.style.borderColor = ''; }, 1500);
+        return;
+      }
+      if (arepas < 1) { qtyInput.value = 1; return; }
+
+      state.personas.push({ id: Date.now().toString(), nombre, arepas, pagado: false, entregado: null });
+      saveState();
+      nombreInput.value = '';
+      qtyInput.value = 1;
+      nombreInput.focus();
+      render();
+    }
+
+    function deletePersona(id) {
+      if (!state) return;
+      const persona = state.personas.find(p => p.id === id);
+      if (!persona) return;
+      if (persona.pagado && !confirm(`¿Eliminar a ${persona.nombre}? Ya está marcado como pagado.`)) return;
+      state.personas = state.personas.filter(p => p.id !== id);
+      saveState();
+      render();
+    }
+
+    // ── Render ───────────────────────────────────────────────────────────────
+    function renderPedidoList() {
+      const container = document.getElementById('lista-pedido');
+      if (!state || state.personas.length === 0) {
+        container.innerHTML = '<p class="empty-state">Aún no hay personas en el pedido</p>';
+        return;
+      }
+      container.innerHTML = state.personas.map(p => `
+        <div class="persona-row">
+          <span class="persona-nombre">👤 ${escHtml(p.nombre)}</span>
+          <span class="persona-arepas">${p.arepas} arepa${p.arepas !== 1 ? 's' : ''}</span>
+          <button class="btn-danger" onclick="deletePersona('${escHtml(p.id)}')" aria-label="Eliminar">🗑</button>
+        </div>
+      `).join('');
+    }
+
+    function renderResumen() {
+      const personas = state ? state.personas : [];
+      const total    = personas.reduce((s, p) => s + p.arepas, 0);
+      const pagadas  = personas.filter(p => p.pagado).reduce((s, p) => s + p.arepas, 0);
+      const precio   = state ? state.precio : 2000;
+
+      document.getElementById('resumen-total-arepas').textContent = total;
+      document.getElementById('resumen-total-dinero').textContent = fmt(total * precio);
+      document.getElementById('resumen-sub').textContent          = `${total} × ${fmt(precio)}`;
+      document.getElementById('resumen-recibido').textContent     = fmt(pagadas * precio);
+      document.getElementById('resumen-pendiente').textContent    = fmt((total - pagadas) * precio);
+      document.getElementById('resumen-entregados').textContent   =
+        `${personas.filter(p => p.entregado).length} / ${personas.length} personas`;
+    }
+
+    // ── Entrega por persona ─────────────────────────────────────────────────
+    function fmtFechaCorta(isoStr) {
+      const d = new Date(isoStr);
+      return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) +
+             ', ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function markEntregado(id) {
+      if (!state) return;
+      const persona = state.personas.find(p => p.id === id);
+      if (!persona) return;
+      persona.entregado = new Date().toISOString();
+      saveState();
+      render();
+      checkFinalizacion();
+    }
+
+    function unmarkEntregado(id) {
+      if (!state) return;
+      const persona = state.personas.find(p => p.id === id);
+      if (!persona || !persona.entregado) return;
+      if (!confirm(`¿Quitar la entrega de ${persona.nombre}?`)) return;
+      persona.entregado = null;
+      saveState();
+      render();
+    }
+
+    function cobroRow(p, precio) {
+      const id = escHtml(p.id);
+      const entregaLinea = p.entregado
+        ? `<div class="entregado-linea" onclick="unmarkEntregado('${id}')">📦 Entregado ${fmtFechaCorta(p.entregado)}</div>`
+        : '';
+      return `
+        <div class="cobro-row">
+          <div class="cobro-info${p.pagado ? ' pagado' : ''}">
+            <div class="nombre">👤 ${escHtml(p.nombre)}</div>
+            <div class="detalle">${p.arepas} arepa${p.arepas !== 1 ? 's' : ''} · ${fmt(p.arepas * precio)}</div>
+            ${entregaLinea}
+          </div>
+          <div class="cobro-btns">
+            ${p.entregado ? '' : `<button class="btn-entrega" onclick="markEntregado('${id}')">📦 Entregó</button>`}
+            ${p.pagado
+              ? '<span class="pagado-badge">✓</span>'
+              : `<button class="btn-pago" onclick="markPagado('${id}')">✓ Pagó</button>`}
+          </div>
+        </div>`;
+    }
+
+    function renderCobros() {
+      const personas  = state ? state.personas : [];
+      const precio    = state ? state.precio : 2000;
+      const deben     = personas.filter(p => !p.pagado);
+      const pagaron   = personas.filter(p =>  p.pagado);
+      const debenEl   = document.getElementById('cobros-deben');
+      const pagaronEl = document.getElementById('cobros-pagaron');
+
+      debenEl.innerHTML = deben.length === 0
+        ? '<p class="empty-state">✅ ¡Todos han pagado!</p>'
+        : deben.map(p => cobroRow(p, precio)).join('');
+
+      pagaronEl.innerHTML = pagaron.length === 0
+        ? '<p class="empty-state">Nadie ha pagado aún</p>'
+        : pagaron.map(p => cobroRow(p, precio)).join('');
+    }
+
+    // ── Historial UI ─────────────────────────────────────────────────────────
+    function fmtFecha(isoStr) {
+      const d = new Date(isoStr);
+      return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) +
+             ', ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderHistorial() {
+      const container = document.getElementById('lista-historial');
+      if (!container) return;
+
+      const activos     = historial.filter(p => p.estado === 'activo');
+      const finalizados = historial.filter(p => p.estado === 'finalizado');
+
+      if (historial.length === 0) {
+        container.innerHTML = '<p class="empty-state">No hay pedidos guardados aún</p>';
+        return;
+      }
+
+      let html = '';
+
+      if (activos.length > 0) {
+        html += `<div class="section-title" style="margin-bottom:10px">En curso</div>`;
+        html += activos.map(h => {
+          const totalArepas = h.personas.reduce((s, p) => s + p.arepas, 0);
+          const nPagaron    = h.personas.filter(p => p.pagado).length;
+          const nEntregados = h.personas.filter(p => p.entregado).length;
+          const isCurrent   = h.id === pedidoActualId;
+          return `
+            <div class="historial-entry historial-activo${isCurrent ? ' historial-current' : ''}" id="he-${h.id}">
+              <div class="historial-header" onclick="${isCurrent ? "showTab('pedido')" : `openPedido('${h.id}')`}">
+                <div>
+                  <div class="historial-fecha">${fmtFecha(h.fecha)}</div>
+                  <div class="historial-resumen">
+                    ${h.personas.length === 0
+                      ? 'Sin personas'
+                      : `${totalArepas} arepa${totalArepas !== 1 ? 's' : ''} · ${nPagaron}/${h.personas.length} pagaron · ${nEntregados}/${h.personas.length} entregados`}
+                  </div>
+                </div>
+                <span class="historial-badge ${isCurrent ? 'badge-current' : 'badge-abrir'}">
+                  ${isCurrent ? '✏️ Activo' : '▶ Abrir'}
+                </span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      if (finalizados.length > 0) {
+        html += `<div class="section-title" style="margin:${activos.length > 0 ? '14px 0 10px' : '0 0 10px'}">Finalizados</div>`;
+        html += finalizados.map(h => {
+          const totalArepas = h.personas.reduce((s, p) => s + p.arepas, 0);
+          const totalDinero = h.personas.reduce((s, p) => s + (p.monto !== undefined ? p.monto : p.arepas * h.precio), 0);
+          return `
+            <div class="historial-entry" id="he-${h.id}">
+              <div class="historial-header" onclick="toggleHistorialEntry('${h.id}')">
+                <div>
+                  <div class="historial-fecha">${fmtFecha(h.fecha)}</div>
+                  <div class="historial-resumen">${totalArepas} arepa${totalArepas !== 1 ? 's' : ''} · ${fmt(totalDinero)}</div>
+                </div>
+                <span class="historial-chevron">▼</span>
+              </div>
+              <div class="historial-detail">
+                <div class="historial-precio-usado">Precio: ${fmt(h.precio)} / arepa</div>
+                ${h.personas.map(p => `
+                  <div class="historial-persona">
+                    <span>👤 ${escHtml(p.nombre)}${p.entregado ? `<span class="historial-entregado">📦 ${fmtFechaCorta(p.entregado)}</span>` : ''}</span>
+                    <span>${p.arepas} arepa${p.arepas !== 1 ? 's' : ''} · ${fmt(p.monto !== undefined ? p.monto : p.arepas * h.precio)}</span>
+                  </div>
+                `).join('')}
+                <div class="historial-total">
+                  <span>Total</span>
+                  <span>${totalArepas} arepa${totalArepas !== 1 ? 's' : ''} · ${fmt(totalDinero)}</span>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      container.innerHTML = html;
+    }
+
+    function toggleHistorialEntry(id) {
+      document.querySelectorAll('.historial-entry.expanded').forEach(el => {
+        if (el.id !== 'he-' + id) el.classList.remove('expanded');
+      });
+      const entry = document.getElementById('he-' + id);
+      if (entry) entry.classList.toggle('expanded');
+    }
+
+    function checkFinalizacion() {
+      if (!state || state.personas.length === 0) return;
+      if (!state.personas.every(p => p.pagado && p.entregado)) return;
+      if (!confirm('¡Todos pagaron y recibieron sus arepas! ¿Deseas finalizar el pedido?')) return;
+      state.estado = 'finalizado';
+      saveHistorial();
+      // No se crea un pedido nuevo: el usuario lo crea cuando quiera
+      pedidoActualId = null;
+      state = null;
+      savePedidoActualId();
+      render();
+      showTab('pedido');
+    }
+
+    function markPagado(id) {
+      if (!state) return;
+      const persona = state.personas.find(p => p.id === id);
+      if (!persona) return;
+      persona.pagado = true;
+      saveState();
+      render();
+      checkFinalizacion();
+    }
+
+    function resetPedido() {
+      createNewPedido();
+      syncPrecioInput();
+      render();
+      showTab('pedido');
+    }
+
+    function render() {
+      const hayPedido = !!state;
+      document.getElementById('sin-pedido').style.display   = hayPedido ? 'none' : '';
+      document.getElementById('pedido-form').style.display  = hayPedido ? '' : 'none';
+      document.getElementById('pedido-lista').style.display = hayPedido ? '' : 'none';
+      renderPedidoList();
+      renderResumen();
+      renderCobros();
+      renderHistorial();
+    }
+
+    // ── Inicialización ────────────────────────────────────────────────────────
+    loadAll();
+    render();
+  </script>
+
+</body>
+</html>
