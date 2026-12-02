@@ -19,25 +19,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Mismo comportamiento en todas las versiones: la app ocupa toda la pantalla
-        // y nosotros dejamos el espacio de las barras del sistema.
-        getWindow().setStatusBarColor(Color.TRANSPARENT);
-        getWindow().setNavigationBarColor(Color.TRANSPARENT);
-        if (Build.VERSION.SDK_INT >= 30) {
-            getWindow().setDecorFitsSystemWindows(false);
-            // Íconos claros arriba (sobre naranja) y oscuros abajo (sobre crema)
-            getWindow().getInsetsController().setSystemBarsAppearance(
-                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
-        } else {
-            getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        }
-
         // Franja naranja bajo la barra de estado y franja crema bajo la barra de navegación,
         // para que la app no quede tapada (Android 15 dibuja la app detrás de esas barras).
         final View topBar = new View(this);
@@ -83,6 +64,31 @@ public class MainActivity extends Activity {
         });
 
         setContentView(root);
+        // Se configura DESPUÉS de setContentView: antes de eso la ventana aún no
+        // existe y pedir el control de las barras cierra la app en Android 11+.
+        try {
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 30) {
+                getWindow().setDecorFitsSystemWindows(false);
+                android.view.WindowInsetsController c = getWindow().getInsetsController();
+                if (c != null) {
+                    // Íconos claros arriba (sobre naranja) y oscuros abajo (sobre crema)
+                    c.setSystemBarsAppearance(
+                            android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                            android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                            | android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+                }
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            }
+        } catch (Exception ignored) { }
+        root.requestApplyInsets();
+
         webView.loadUrl("file:///android_asset/index.html");
     }
 
