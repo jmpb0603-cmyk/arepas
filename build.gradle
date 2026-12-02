@@ -1,3 +1,41 @@
 plugins {
-    id 'com.android.application' version '8.7.3' apply false
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.arepas.pedido'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.arepas.pedido'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '1.1'
+    }
+
+    // Llave fija: así cada APK nuevo se puede instalar encima del anterior
+    signingConfigs {
+        debug {
+            storeFile file('arepas.keystore')
+            storePassword 'arepas123'
+            keyAlias 'arepas'
+            keyPassword 'arepas123'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
 }
