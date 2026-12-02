@@ -17,7 +17,7 @@ android {
     // Llave fija: así cada APK nuevo se puede instalar encima del anterior
     signingConfigs {
         debug {
-            storeFile rootProject.file('arepas.keystore')
+            storeFile file('arepas.keystore')
             storePassword 'arepas123'
             keyAlias 'arepas'
             keyPassword 'arepas123'
